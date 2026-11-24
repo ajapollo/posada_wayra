@@ -98,9 +98,9 @@ AUTH_PASSWORD_VALIDATORS = [
 AUTH_USER_MODEL = 'syshsena.Usuario'
 
 # Rutas de autenticación.
-LOGIN_URL = 'login'
+LOGIN_URL = '/cliente/login/'
 LOGIN_REDIRECT_URL = 'home'
-LOGOUT_REDIRECT_URL = 'login'
+LOGOUT_REDIRECT_URL = '/cliente/login/'
 
 
 # Internationalization

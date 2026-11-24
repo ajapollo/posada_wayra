@@ -1159,7 +1159,7 @@ class RenderizadoPaginasTests(AuditoriaBase):
             ("posada_habitaciones", [], "publico/habitaciones.html"),
             ("posada_ver_habitacion", [self.habitacion.pk], "publico/habitacion_detalle.html"),
             ("ver_alojamiento", [self.alojamiento.pk], "publico/alojamiento_detalle.html"),
-            ("login", [], "publico/login.html"), ("cliente_login", [], "publico/login.html"),
+            ("cliente_login", [], "publico/login.html"),
             ("registro_cliente", [], "publico/registro.html"),
         ):
             with self.subTest(ruta=ruta):

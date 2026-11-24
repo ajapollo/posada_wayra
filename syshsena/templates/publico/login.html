@@ -18,13 +18,8 @@
 
     <div class="panel">
       <div class="panel-body">
-        {% if client_mode %}
-        <h2 class="h6 fw-bold mb-1"><i class="bi bi-calendar-check text-primary me-1"></i>Inicia sesión para reservar</h2>
-        <p class="text-muted extra-small mb-3">Ingresa con tu cuenta o crea una nueva para confirmar tu reserva.</p>
-        {% else %}
-        <h2 class="h6 fw-bold mb-1"><i class="bi bi-shield-lock text-primary me-1"></i>Acceso del personal</h2>
-        <p class="text-muted extra-small mb-3">Portal exclusivo para recepción, administración y gerencia.</p>
-        {% endif %}
+        <h2 class="h6 fw-bold mb-1"><i class="bi bi-box-arrow-in-right text-primary me-1"></i>Inicia sesión</h2>
+        <p class="text-muted extra-small mb-3">Ingresa con tu cuenta para continuar en Posada Wayra.</p>
 
         {% if client_mode and next %}
         <div class="alert alert-info py-2 small rounded-3 border-0 d-flex align-items-start gap-2 mb-3" role="status">
@@ -40,7 +35,7 @@
         </div>
         {% endif %}
 
-        <form method="post" action="{% if client_mode %}{% url 'cliente_login' %}{% else %}{% url 'login' %}{% endif %}">
+        <form method="post" action="{% url 'cliente_login' %}">
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ next }}">
 
@@ -65,12 +60,10 @@
           </button>
         </form>
 
-        {% if client_mode %}
         <p class="text-center extra-small mt-3 mb-0">
-          ¿Eres cliente nuevo?
+          ¿Aún no tienes cuenta?
           <a href="{% url 'registro_cliente' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="fw-semibold">Crea tu cuenta</a>
         </p>
-        {% endif %}
       </div>
     </div>
 

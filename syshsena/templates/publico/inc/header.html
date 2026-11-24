@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261118">
     {% if actual == 'posada_wayra' or actual == 'posada_habitaciones' or actual == 'cliente_habitaciones' %}<link rel="stylesheet" href="{% static 'css/portal.css' %}?v=20261118-search-card">{% endif %}
 </head>
-<body class="{% if es_publico or not user.is_authenticated or user.rol.nombre == 'CLIENTE' %}pw-publico{% if actual == 'posada_wayra' %} pw-portal{% endif %}{% if actual == 'login' or actual == 'cliente_login' %} pagina-login{% endif %}{% endif %}">
+<body class="{% if es_publico or not user.is_authenticated or user.rol.nombre == 'CLIENTE' %}pw-publico{% if actual == 'posada_wayra' %} pw-portal{% endif %}{% if actual == 'cliente_login' %} pagina-login{% endif %}{% endif %}">
 {% if not es_publico and user.is_authenticated and user.rol.nombre != 'CLIENTE' %}
     {% include 'publico/inc/nav_gestion.html' %}
 {% else %}

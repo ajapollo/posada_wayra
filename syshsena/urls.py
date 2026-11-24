@@ -12,7 +12,7 @@ from django.urls import path
 
 from syshsena import view
 from syshsena.view import (
-    login_view, cliente_login_view, logout_view, home, perfil, matriz_permisos, configuracion_hotel,
+    cliente_login_view, logout_view, home, perfil, matriz_permisos, configuracion_hotel,
     listar_roles, registrar_rol, editar_rol, eliminar_rol,
     listar_usuarios, registrar_usuario, editar_usuario, eliminar_usuario,
     listar_alojamientos, ver_alojamiento,
@@ -39,7 +39,6 @@ urlpatterns = [
     path("admin/", admin.site.urls),
 
     # Autenticación
-    path("login/", login_view, name="login"),
     path("cliente/login/", cliente_login_view, name="cliente_login"),
     path("logout/", logout_view, name="logout"),
     path("registro/", registro_cliente, name="registro_cliente"),

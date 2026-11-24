@@ -12,7 +12,6 @@ from datetime import datetime, timedelta, date
 from decimal import Decimal, InvalidOperation
 from functools import wraps
 
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -56,52 +55,20 @@ MOMENTOS_SERVICIO = ["Desayuno", "Almuerzo", "Cena", "Almuerzo o Cena", "General
 # REGION 1: AUTENTICACIÓN Y ROLES DE ACCESO
 # ==============================================================================
 
-def login_view(request):
-    error = None
-    if request.user.is_authenticated:
-        return redirect(_inicio_segun_rol(request.user))
-    destino = _next_valido(request)
-    if request.method == "POST":
-        username = request.POST.get("username", "").strip()
-        password = request.POST.get("password", "")
-        usuario = authenticate(request, username=username, password=password)
-        if usuario is not None and (
-            usuario.is_superuser
-            or (usuario.rol_id and usuario.rol.nombre in ROLES_STAFF)
-        ):
-            login(request, usuario)
-            return redirect(destino or "home")
-        error = (
-            "Este acceso está reservado para Recepción, Administración y Gerencia."
-            if usuario is not None
-            else "Usuario o contraseña incorrectos."
-        )
-    return render(request, "publico/login.html", {
-        "error": error,
-        "next": destino or "",
-        "client_mode": False,
-        "es_publico": True,
-    })
-
-
 def cliente_login_view(request):
     destino = _next_valido(request)
     if request.user.is_authenticated:
-        return redirect((destino or "cliente_mis_reservas") if _es_cliente(request.user) else "home")
+        return redirect(destino or _inicio_segun_rol(request.user))
 
     error = None
     if request.method == "POST":
         username = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
         usuario = authenticate(request, username=username, password=password)
-        if usuario is not None and _es_cliente(usuario):
+        if usuario is not None:
             login(request, usuario)
-            return redirect(destino or "cliente_mis_reservas")
-        error = (
-            "Las cuentas del personal deben ingresar desde el acceso de Recepción."
-            if usuario is not None
-            else "Usuario o contraseña incorrectos."
-        )
+            return redirect(destino or _inicio_segun_rol(usuario))
+        error = "Usuario o contraseña incorrectos."
 
     return render(request, "publico/login.html", {
         "error": error,
@@ -113,9 +80,8 @@ def cliente_login_view(request):
 
 @require_POST
 def logout_view(request):
-    era_cliente = _es_cliente(request.user)
     logout(request)
-    return redirect("posada_wayra" if era_cliente else "login")
+    return redirect("cliente_login")
 
 
 def _es_administrador(user):
@@ -157,7 +123,7 @@ def role_required(*roles):
         def _vista(request, *args, **kwargs):
             if not request.user.is_authenticated:
                 messages.info(request, "Inicia sesión para continuar.")
-                return redirect(f"{settings.LOGIN_URL}?next={request.path}")
+                return redirect(f"{reverse('cliente_login')}?next={request.path}")
             if _tiene_rol(request.user, roles):
                 return view(request, *args, **kwargs)
             messages.error(request, "No tienes permisos para acceder a este módulo.")
