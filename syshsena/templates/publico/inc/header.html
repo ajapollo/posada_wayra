@@ -9,10 +9,11 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23111111'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='36' font-weight='bold' fill='%231aa9b5' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E">
     <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}?v=20261118">
     <link rel="stylesheet" href="{% static 'css/bootstrap-icons.css' %}?v=20261118">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261118">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261127-auth-pages">
+    {% if actual == 'cliente_login' %}<link rel="stylesheet" href="{% static 'css/login.css' %}?v=20261127-1">{% elif actual == 'registro_cliente' %}<link rel="stylesheet" href="{% static 'css/registro.css' %}?v=20261127-1">{% endif %}
     {% if actual == 'posada_wayra' or actual == 'posada_habitaciones' or actual == 'cliente_habitaciones' %}<link rel="stylesheet" href="{% static 'css/portal.css' %}?v=20261118-search-card">{% endif %}
 </head>
-<body class="{% if es_publico or not user.is_authenticated or user.rol.nombre == 'CLIENTE' %}pw-publico{% if actual == 'posada_wayra' %} pw-portal{% endif %}{% if actual == 'cliente_login' %} pagina-login{% endif %}{% endif %}">
+<body class="{% if es_publico or not user.is_authenticated or user.rol.nombre == 'CLIENTE' %}pw-publico{% if actual == 'posada_wayra' %} pw-portal{% endif %}{% if actual == 'cliente_login' %} pagina-login pw-auth-body{% elif actual == 'registro_cliente' %} pagina-registro pw-auth-body{% endif %}{% endif %}">
 {% if not es_publico and user.is_authenticated and user.rol.nombre != 'CLIENTE' %}
     {% include 'publico/inc/nav_gestion.html' %}
 {% else %}
@@ -45,7 +46,7 @@
         </div>
     </div>
 </nav>
-<main class="{% if actual == 'posada_wayra' %}pw-portal-main{% else %}container-xl py-3 py-lg-4{% endif %}">
+<main class="{% if actual == 'cliente_login' or actual == 'registro_cliente' %}pw-auth-main{% elif actual == 'posada_wayra' %}pw-portal-main{% else %}container-xl py-3 py-lg-4{% endif %}">
 {% endif %}
 {% if messages %}
 <div data-wayra-messages>

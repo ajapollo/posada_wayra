@@ -1,92 +1,110 @@
 {% include 'publico/inc/header.html' with es_publico=True %}
 
-<div class="page-head">
-  <div class="page-head-main">
-    <div class="icon-tile"><i class="bi bi-person-plus"></i></div>
-    <div>
-      <h1 class="page-title">Crear cuenta de cliente</h1>
-      <p class="page-subtitle">Regístrate para reservar en {{ hotel.nombre|default:"Posada Wayra" }} y consultar tus reservas</p>
-    </div>
-  </div>
-  <div class="page-actions">
-    <a href="{% url 'cliente_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="btn btn-outline-secondary btn-sm px-3">Ya tengo cuenta</a>
-  </div>
-</div>
+<div class="pw-auth-shell pw-auth-shell-register">
+  <section class="pw-auth-form-pane" aria-labelledby="titulo-registro">
+    <div class="pw-auth-content pw-auth-content-register">
+      <a class="pw-auth-brand" href="{% url 'posada_wayra' %}" aria-label="Volver al inicio de Posada Wayra">
+        {% if hotel.logo %}
+          <img src="{{ MEDIA_URL }}{{ hotel.logo.name }}" alt="" class="pw-auth-brand-logo">
+        {% else %}
+          <span class="pw-auth-brand-icon"><i class="bi bi-water" aria-hidden="true"></i></span>
+        {% endif %}
+        <span><strong>{{ hotel.nombre|default:"Posada Wayra" }}</strong><small>{{ hotel.ciudad|default:"Riohacha" }} · {{ hotel.departamento|default:"La Guajira" }}</small></span>
+      </a>
 
-<div class="row">
-  <div class="col-12 col-lg-9 col-xl-8">
-    {% if error %}
+      <div class="pw-auth-register-heading">
+        <div>
+          <span class="pw-auth-form-eyebrow">Empieza tu viaje</span>
+          <h1 id="titulo-registro">Crea tu cuenta</h1>
+          <p>Regístrate para reservar y consultar tus próximas estadías.</p>
+        </div>
+        <a href="{% url 'cliente_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="btn btn-light border rounded-pill px-3">Ya tengo cuenta</a>
+      </div>
+
+      {% if error %}
       <div class="alert alert-danger d-flex align-items-center gap-2 rounded-3 border-0 shadow-sm" role="alert">
         <i class="bi bi-exclamation-triangle-fill"></i>
         <div class="small">{{ error }}</div>
       </div>
-    {% endif %}
+      {% endif %}
 
-    <div class="panel form-panel">
-      <div class="panel-body">
-        <form method="post" action="{% url 'registro_cliente' %}">
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{{ next }}">
+      <div class="panel form-panel pw-auth-card pw-auth-register-card">
+        <div class="panel-body">
+          <form method="post" action="{% url 'registro_cliente' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
 
-          <h2 class="form-section-title"><i class="bi bi-person-vcard"></i> Datos personales</h2>
-          <div class="row g-3 mb-4">
-            <div class="col-md-6">
-              <label for="nombre" class="form-label">Nombre *</label>
-              <input type="text" id="nombre" name="nombre" class="form-control" value="{{ datos.nombre }}" required>
+            <h2 class="form-section-title"><i class="bi bi-person-vcard"></i> Datos personales</h2>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label for="nombre" class="form-label">Nombre *</label>
+                <input type="text" id="nombre" name="nombre" class="form-control" value="{{ datos.nombre }}" required>
+              </div>
+              <div class="col-md-6">
+                <label for="apellido" class="form-label">Apellido *</label>
+                <input type="text" id="apellido" name="apellido" class="form-control" value="{{ datos.apellido }}" required>
+              </div>
+              <div class="col-md-4">
+                <label for="tipo_documento" class="form-label">Tipo de documento *</label>
+                <select id="tipo_documento" name="tipo_documento" class="form-select" required>
+                  <option value="">Seleccione...</option>
+                  {% for valor, etiqueta in tipos %}
+                    <option value="{{ valor }}" {% if datos.tipo_documento == valor %}selected{% endif %}>{{ etiqueta }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label for="numero_documento" class="form-label">Número de documento *</label>
+                <input type="text" id="numero_documento" name="numero_documento" class="form-control" value="{{ datos.numero_documento }}" required>
+              </div>
+              <div class="col-md-4">
+                <label for="telefono" class="form-label">Teléfono</label>
+                <input type="text" id="telefono" name="telefono" class="form-control" value="{{ datos.telefono }}">
+              </div>
+              <div class="col-12">
+                <label for="correo" class="form-label">Correo electrónico</label>
+                <input type="email" id="correo" name="correo" class="form-control" value="{{ datos.correo }}">
+              </div>
             </div>
-            <div class="col-md-6">
-              <label for="apellido" class="form-label">Apellido *</label>
-              <input type="text" id="apellido" name="apellido" class="form-control" value="{{ datos.apellido }}" required>
-            </div>
-            <div class="col-md-4">
-              <label for="tipo_documento" class="form-label">Tipo de documento *</label>
-              <select id="tipo_documento" name="tipo_documento" class="form-select" required>
-                <option value="">Seleccione...</option>
-                {% for valor, etiqueta in tipos %}
-                  <option value="{{ valor }}" {% if datos.tipo_documento == valor %}selected{% endif %}>{{ etiqueta }}</option>
-                {% endfor %}
-              </select>
-            </div>
-            <div class="col-md-4">
-              <label for="numero_documento" class="form-label">Número de documento *</label>
-              <input type="text" id="numero_documento" name="numero_documento" class="form-control" value="{{ datos.numero_documento }}" required>
-            </div>
-            <div class="col-md-4">
-              <label for="telefono" class="form-label">Teléfono</label>
-              <input type="text" id="telefono" name="telefono" class="form-control" value="{{ datos.telefono }}">
-            </div>
-            <div class="col-12">
-              <label for="correo" class="form-label">Correo electrónico</label>
-              <input type="email" id="correo" name="correo" class="form-control" value="{{ datos.correo }}">
-            </div>
-          </div>
 
-          <h2 class="form-section-title"><i class="bi bi-shield-lock"></i> Datos de acceso</h2>
-          <div class="row g-3">
-            <div class="col-md-4">
-              <label for="username" class="form-label">Usuario *</label>
-              <input type="text" id="username" name="username" class="form-control" value="{{ datos.username }}" autocomplete="username" required>
+            <h2 class="form-section-title"><i class="bi bi-shield-lock"></i> Datos de acceso</h2>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label for="username" class="form-label">Usuario *</label>
+                <input type="text" id="username" name="username" class="form-control" value="{{ datos.username }}" autocomplete="username" required>
+              </div>
+              <div class="col-md-4">
+                <label for="password" class="form-label">Contraseña *</label>
+                <input type="password" id="password" name="password" class="form-control" autocomplete="new-password" minlength="6" required>
+              </div>
+              <div class="col-md-4">
+                <label for="password2" class="form-label">Repetir contraseña *</label>
+                <input type="password" id="password2" name="password2" class="form-control" autocomplete="new-password" minlength="6" required>
+              </div>
             </div>
-            <div class="col-md-4">
-              <label for="password" class="form-label">Contraseña *</label>
-              <input type="password" id="password" name="password" class="form-control" autocomplete="new-password" minlength="6" required>
-            </div>
-            <div class="col-md-4">
-              <label for="password2" class="form-label">Repetir contraseña *</label>
-              <input type="password" id="password2" name="password2" class="form-control" autocomplete="new-password" minlength="6" required>
-            </div>
-          </div>
 
-          <div class="form-actions">
-            <a href="{% url 'cliente_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="btn btn-outline-secondary">Cancelar</a>
-            <button type="submit" class="btn btn-primary">
-              <i class="bi bi-check-circle me-1"></i>Crear cuenta
-            </button>
-          </div>
-        </form>
+            <div class="form-actions pw-auth-register-actions">
+              <a href="{% url 'cliente_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="btn btn-outline-secondary">Cancelar</a>
+              <button type="submit" class="btn btn-primary pw-auth-submit">
+                <i class="bi bi-check-circle me-1"></i>Crear cuenta
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
+      <p class="pw-auth-secure"><i class="bi bi-shield-lock me-1"></i>Tus datos se utilizan para gestionar tus reservas de forma segura.</p>
     </div>
-  </div>
+  </section>
+
+  <aside class="pw-auth-visual pw-auth-visual-register" aria-label="Vista desde el balcón de Posada Wayra">
+    <img src="{{ MEDIA_URL }}posada_wayra/balcon.png" alt="Atardecer caribeño visto desde el balcón de Posada Wayra" fetchpriority="high">
+    <div class="pw-auth-visual-shade"></div>
+    <div class="pw-auth-visual-copy">
+      <span class="pw-auth-eyebrow">Tu próximo destino</span>
+      <h2>La Guajira te espera</h2>
+      <p>Crea tu cuenta y prepara una estadía para recordar.</p>
+    </div>
+  </aside>
 </div>
 
 {% include 'publico/inc/footer.html' %}

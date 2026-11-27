@@ -1,0 +1,69 @@
+/* Shared structure for the public login and registration screens. */
+body.pw-auth-body { display:flex; min-height:100vh; min-height:100dvh; flex-direction:column; background:#f6f3ed !important; }
+body.pw-auth-body .pw-public-nav { display:block; }
+body.pw-auth-body .pw-navbar { position:relative; z-index:5; background:#0a0a0a !important; box-shadow:none; border-bottom:1px solid rgba(255,255,255,.08); }
+body.pw-auth-body .pw-auth-main { display:flex; width:100%; max-width:none; flex:1 0 auto; padding:0 !important; background:#f6f3ed; }
+.pw-auth-shell { position:relative; display:block; width:100%; min-height:calc(100vh - 190px); min-height:calc(100dvh - 190px); flex:1 0 auto; margin:0; overflow:hidden; background:#dce4e1; }
+.pw-auth-form-pane { position:relative; z-index:1; display:flex; min-width:0; min-height:inherit; align-items:center; justify-content:flex-end; padding:clamp(24px,4vw,54px) clamp(28px,15vw,230px) clamp(24px,4vw,54px) 4vw; background:transparent; }
+.pw-auth-content { width:min(100%,610px); }
+.pw-auth-brand { position:absolute; z-index:3; top:clamp(18px,3vw,38px); left:clamp(18px,3vw,42px); display:inline-flex; align-items:center; gap:.8rem; margin:0; padding:.55rem .9rem .55rem .55rem; border:1px solid rgba(255,255,255,.7); border-radius:16px; background:rgba(255,255,255,.68); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); color:#112d32; text-decoration:none; }
+.pw-auth-brand:hover { color:#0f7d8a; }
+.pw-auth-brand-logo,.pw-auth-brand-icon { display:grid; width:52px; height:52px; flex:0 0 52px; place-items:center; border-radius:16px; background:#e5f4f3; color:#0f8992; font-size:1.5rem; object-fit:contain; padding:.4rem; }
+.pw-auth-brand strong,.pw-auth-brand small { display:block; }
+.pw-auth-brand strong { font-family:'Poppins',sans-serif; font-size:1.05rem; font-weight:750; }
+.pw-auth-brand small { margin-top:.1rem; color:#66777a; font-size:.78rem; }
+.pw-publico .pw-auth-card { overflow:hidden; border:1px solid rgba(255,255,255,.82) !important; border-radius:22px; background:rgba(255,255,255,.74) !important; box-shadow:0 16px 42px rgba(23,53,56,.16) !important; -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
+.pw-publico .pw-auth-card .form-control,.pw-publico .pw-auth-card .form-select,.pw-publico .pw-auth-card .input-group-text { background:rgba(255,255,255,.9) !important; }
+.pw-auth-card .panel-body { padding:clamp(20px,2.4vw,32px); }
+.pw-auth-submit { min-height:48px; border-radius:12px; font-weight:650; }
+.pw-auth-secure { margin:1rem 0 0; color:#fff; text-align:center; font-size:.8rem; text-shadow:0 1px 5px rgba(0,0,0,.65); }
+.pw-auth-visual { position:absolute; z-index:0; inset:0; overflow:hidden; background:#173e45; }
+.pw-auth-visual > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; }
+.pw-auth-visual-shade { position:absolute; inset:0; background:linear-gradient(90deg,rgba(8,28,31,.02),rgba(8,28,31,.03)); }
+.pw-auth-visual-copy { display:none; }
+body.pw-auth-body > footer { z-index:1; width:100%; flex:0 0 auto; margin-top:0 !important; padding:12px 0 !important; border-top:1px solid rgba(17,54,60,.1) !important; background:rgba(255,255,255,.97) !important; box-shadow:0 -4px 18px rgba(18,43,50,.05); }
+body.pw-auth-body > footer .text-muted { color:#64748b !important; }
+body.pw-auth-body > footer .fw-semibold { color:#0f172a !important; }
+@media (max-width:991.98px) { body.pw-auth-body .pw-public-nav .navbar-collapse { background:#0a0a0a; margin:.75rem -1rem -.35rem; padding:1rem 1.25rem 1.25rem; border-top:1px solid rgba(255,255,255,.08); } }
+@media (max-width:767.98px) {
+  .pw-auth-shell { min-height:calc(100dvh - 190px); }
+  .pw-auth-form-pane { justify-content:center; padding:82px 18px 34px; }
+  .pw-auth-content { width:min(100%,610px); }
+  .pw-auth-brand { top:14px; left:14px; }
+  .pw-auth-register-heading { align-items:flex-start !important; flex-direction:column; }
+  .pw-auth-register-heading .btn { align-self:flex-start; }
+  body.pw-auth-body > footer { padding:18px 0 !important; }
+}/* Login page */
+.pw-auth-form-eyebrow { color:#ffffff; font-size:.74rem; font-weight:750; letter-spacing:.13em; text-transform:uppercase; } /*nos alegra verte */
+
+/* Login page - idéntico al layout de registro */
+.pagina-login .pw-auth-shell {
+  min-height: calc(100vh - 58px);
+  min-height: calc(100dvh - 58px);
+}
+.pagina-login .pw-auth-brand { display: inline-flex; }
+.pagina-login .pw-auth-content { width: min(100%, 610px); }
+.pagina-login .pw-auth-register-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+}
+.pagina-login .pw-auth-register-heading h1 {
+  margin: .25rem 0;
+  color: #0f7d8a; /*inicia sesion*/
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(1.6rem, 2.3vw, 2.1rem);
+  font-weight: 750;
+}
+.pagina-login .pw-auth-register-heading p { margin: 0; color: #ffffff; } /*Accede para continuar tu experiencia en Posada Wayra.*/
+.pagina-login .pw-auth-register-heading .btn { flex: 0 0 auto; }
+.pagina-login .pw-auth-login-card { width: 100%; }
+.pagina-login .pw-auth-login-card .panel-body {
+  padding: clamp(24px, 3vw, 38px);
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
