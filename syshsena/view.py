@@ -709,7 +709,7 @@ def registrar_habitacion(request):
     estados = [(valor, etiqueta) for valor, etiqueta in Habitacion.ESTADO_CHOICES
                if valor in (Habitacion.DISPONIBLE, Habitacion.LIMPIEZA, Habitacion.MANTENIMIENTO)]
     FormularioHabitacion = forms.modelform_factory(
-        Habitacion, fields=("numero", "tipo", "alojamiento", "precio_noche", "piso", "estado")
+        Habitacion, fields=("numero", "descripcion", "tipo", "alojamiento", "precio_noche", "piso", "estado")
     )
     datos = request.POST.copy() if request.method == "POST" else None
     if datos is not None:
@@ -779,7 +779,7 @@ def editar_habitacion(request, idh):
     estados = [(valor, etiqueta) for valor, etiqueta in Habitacion.ESTADO_CHOICES
                if valor in (Habitacion.DISPONIBLE, Habitacion.LIMPIEZA, Habitacion.MANTENIMIENTO)]
     FormularioHabitacion = forms.modelform_factory(
-        Habitacion, fields=("numero", "tipo", "alojamiento", "precio_noche", "piso", "estado")
+        Habitacion, fields=("numero", "descripcion", "tipo", "alojamiento", "precio_noche", "piso", "estado")
     )
     datos = request.POST.copy() if request.method == "POST" else None
     if datos is not None:

@@ -17,6 +17,9 @@ __pycache__/
 .env.*
 *.sqlite3
 
+# Exportaciones de bases de datos con datos de huéspedes y cuentas
+mysql_midatabase.json
+
 # Archivos estáticos o subidos locales (ajusta según necesites)
 
 

@@ -42,6 +42,11 @@
                     <a id="editarTipo" class="small" hidden>Editar capacidad de este tipo</a>
                     <div class="form-text">Los niños cuentan dentro de ocupación total. Al menos un adulto. Editar el tipo afecta todas sus habitaciones.</div>
                 </div>
+                <div class="col-12">
+                    <label class="form-label" for="descripcion">Descripción de esta habitación</label>
+                    <textarea id="descripcion" name="descripcion" class="form-control" rows="4" placeholder="Describe los detalles propios de esta habitación">{{ form.descripcion.value|default_if_none:'' }}</textarea>
+                    <div class="form-text">Esta descripción es individual y no cambia al editar el tipo de habitación.</div>
+                </div>
                 <div class="col-12 col-md-6">
                     <label class="form-label" for="alojamiento">Alojamiento *</label>
                     <select id="alojamiento" name="alojamiento" class="form-select" required>

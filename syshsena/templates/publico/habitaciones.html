@@ -149,15 +149,15 @@
                         <span class="fw-bold pw-price">{{ h.precio_noche|pesos }}</span>
                     </div>
                     <p class="text-muted extra-small mb-2">
-                        <i class="bi bi-people me-1"></i>Capacidad total: {{ h.capacidad }} personas · Máx. {{ h.max_adultos }} adulto{{ h.max_adultos|pluralize }} y {{ h.max_ninos }} niño{{ h.max_ninos|pluralize }}
+                        <i class="bi bi-people me-1"></i>Máx. {{ h.max_adultos }} adulto{{ h.max_adultos|pluralize }} y {{ h.max_ninos }} niño{{ h.max_ninos|pluralize }}
                         <span class="ms-2"><i class="bi bi-layers me-1"></i>Piso {{ h.piso }}</span>
                     </p>
-                    <p class="small text-muted flex-grow-1 mb-3">{{ h.tipo.descripcion|default:"Un espacio cómodo, limpio y fresco para descansar después de recorrer La Guajira."|truncatechars:110 }}</p>
+                    <p class="small text-muted flex-grow-1 mb-3">{{ h.descripcion|default:"Un espacio cómodo, limpio y fresco para descansar después de recorrer La Guajira."|truncatechars:110 }}</p>
                     
                     <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto">
                         <span class="extra-small text-muted">
                             Tarifa por habitación/noche:
-                            <strong class="text-dark">{{ h.precio_noche|pesos }} c/u</strong>
+                            <strong class="text-dark">{{ h.precio_noche|pesos }} COP</strong>
                         </span>
                         <a href="{% url 'posada_ver_habitacion' h.id %}?fecha_inicio={{ filtros.entrada|date:'Y-m-d' }}&fecha_fin={{ filtros.salida|date:'Y-m-d' }}&adultos={{ filtros.adultos }}&ninos={{ filtros.ninos }}"
                            class="btn btn-primary btn-sm rounded-pill px-3">Reservar</a>
@@ -234,10 +234,10 @@
                             <span class="fw-bold pw-price">{{ h.precio_noche|pesos }}</span>
                         </div>
                         <p class="text-muted extra-small mb-2">
-                            <i class="bi bi-people me-1"></i>Capacidad total: {{ h.capacidad }} personas · Máx. {{ h.max_adultos }} adulto{{ h.max_adultos|pluralize }} y {{ h.max_ninos }} niño{{ h.max_ninos|pluralize }}
+                            <i class="bi bi-people me-1"></i>Máx. {{ h.max_adultos }} adulto{{ h.max_adultos|pluralize }} y {{ h.max_ninos }} niño{{ h.max_ninos|pluralize }}
                             <span class="ms-2"><i class="bi bi-layers me-1"></i>Piso {{ h.piso }}</span>
                         </p>
-                        <p class="small text-muted flex-grow-1 mb-3">{{ h.tipo.descripcion|default:"Un espacio cómodo, limpio y fresco para descansar después de recorrer La Guajira."|truncatechars:110 }}</p>
+                        <p class="small text-muted flex-grow-1 mb-3">{{ h.descripcion|default:"Un espacio cómodo, limpio y fresco para descansar después de recorrer La Guajira."|truncatechars:110 }}</p>
                         
                         <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto">
                             <span class="extra-small text-muted">

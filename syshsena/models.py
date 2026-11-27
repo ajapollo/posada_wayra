@@ -364,6 +364,7 @@ class Habitacion(models.Model):
     alojamiento = models.ForeignKey(Alojamiento, on_delete=models.CASCADE, related_name='habitaciones')
     tipo = models.ForeignKey(TipoHabitacion, on_delete=models.PROTECT, related_name='habitaciones')
     numero = models.CharField(max_length=10, verbose_name="Número / Identificador")
+    descripcion = models.TextField(blank=True, default="", verbose_name="Descripción de la habitación")
     piso = models.IntegerField(default=1, verbose_name="Piso / Ubicación")
     precio_noche = models.DecimalField(max_digits=12, decimal_places=2, default=0.00, verbose_name="Precio por Noche (COP)")
     estado = models.CharField(max_length=20, choices=ESTADO_CHOICES, default=DISPONIBLE, verbose_name="Estado Actual")
