@@ -12,6 +12,23 @@ def validar_imagen(archivo):
     return limpio
 
 
+def validar_video_banner(archivo):
+    """Valida formatos de video que pueden reproducirse directamente en navegadores."""
+    if archivo.size > 50 * 1024 * 1024:
+        raise ValidationError("El video del banner puede pesar como máximo 50 MB.")
+
+    extension = archivo.name.rsplit(".", 1)[-1].lower() if "." in archivo.name else ""
+    if extension not in {"mp4", "webm"}:
+        raise ValidationError("Selecciona un video MP4 o WEBM.")
+
+    encabezado = archivo.read(12)
+    archivo.seek(0)
+    es_mp4 = extension == "mp4" and len(encabezado) >= 8 and encabezado[4:8] == b"ftyp"
+    es_webm = extension == "webm" and encabezado.startswith(bytes((0x1A, 0x45, 0xDF, 0xA3)))
+    if not (es_mp4 or es_webm):
+        raise ValidationError("El archivo no parece ser un video MP4 o WEBM válido.")
+    return archivo
+
 class OcupacionForm(forms.Form):
     adultos = forms.IntegerField(min_value=1)
     ninos = forms.IntegerField(min_value=0)

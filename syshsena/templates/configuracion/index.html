@@ -136,30 +136,39 @@
                     {% endif %}
                 </div>
             </div>
-
             <div class="panel form-panel mb-4">
                 <div class="panel-head">
-                    <h2 class="panel-title"><i class="bi bi-card-image"></i> Banner principal</h2>
+                    <h2 class="panel-title"><i class="bi bi-card-image"></i> Fondo del inicio (banner)</h2>
                 </div>
                 <div class="panel-body">
-                    <div class="rounded border bg-light overflow-hidden mb-3" style="height: 150px;">
-                        {% if configuracion.banner %}
-                        <img src="{{ MEDIA_URL }}{{ configuracion.banner.name }}" alt="Banner actual" class="w-100 h-100 object-fit-cover">
+                    <p class="form-text mt-0 mb-3">Es la imagen o video grande que aparece detrás del título y el buscador en la página de inicio.</p>
+                    <div id="vista_previa_banner" class="rounded border bg-dark overflow-hidden mb-3" style="height: 180px;">
+                        {% if configuracion.banner_video %}
+                        <video class="w-100 h-100" controls muted playsinline preload="metadata" aria-label="Vista previa del video del banner">
+                            <source src="{{ MEDIA_URL }}{{ configuracion.banner_video.name }}">
+                            Tu navegador no puede reproducir este video.
+                        </video>
+                        {% elif configuracion.banner %}
+                        <img src="{{ MEDIA_URL }}{{ configuracion.banner.name }}" alt="Vista previa del fondo de inicio" class="w-100 h-100 object-fit-cover">
                         {% else %}
-                        <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-muted extra-small">
+                        <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-white-50 extra-small">
                             <i class="bi bi-image fs-2 mb-1"></i>
-                            Sin banner personalizado
+                            Se usa el fondo de inicio predeterminado
                         </div>
                         {% endif %}
                     </div>
-                    <input type="file" name="banner" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
-                    {% if configuracion.banner %}
-                    <div class="form-check mt-2">
+                    <label class="form-label" for="banner">Usar una imagen</label>
+                    <input type="file" id="banner" name="banner" class="form-control form-control-sm mb-2" accept="image/jpeg,image/png,image/webp">
+                    <div class="form-text extra-small mb-3">JPG, PNG o WEBP, máximo 8 MB.</div>
+                    <label class="form-label" for="banner_video">O usar un video</label>
+                    <input type="file" id="banner_video" name="banner_video" class="form-control form-control-sm" accept="video/mp4,video/webm">
+                    <div class="form-text extra-small">MP4 o WEBM, máximo 50 MB. Elige solo imagen o video. Al guardar uno, reemplaza el fondo anterior.</div>
+                    {% if configuracion.banner or configuracion.banner_video %}
+                    <div class="form-check mt-3">
                         <input class="form-check-input" type="checkbox" id="quitar_banner" name="quitar_banner" value="1">
-                        <label class="form-check-label extra-small" for="quitar_banner">Quitar banner actual</label>
+                        <label class="form-check-label extra-small" for="quitar_banner">Quitar el fondo personalizado y usar el predeterminado</label>
                     </div>
                     {% endif %}
-                    <div class="form-text extra-small">Se usa como fondo del hero en el portal público.</div>
                 </div>
             </div>
 
@@ -180,4 +189,58 @@
     </div>
 </form>
 
+<script>
+(() => {
+    const imagen = document.getElementById("banner");
+    const video = document.getElementById("banner_video");
+    const quitar = document.getElementById("quitar_banner");
+    const vista = document.getElementById("vista_previa_banner");
+    if (!imagen || !video || !vista) return;
+
+    let urlTemporal = null;
+    const mostrar = (archivo, esVideo) => {
+        if (urlTemporal) URL.revokeObjectURL(urlTemporal);
+        urlTemporal = URL.createObjectURL(archivo);
+        vista.replaceChildren();
+        const medio = document.createElement(esVideo ? "video" : "img");
+        medio.className = "w-100 h-100 object-fit-cover";
+        if (esVideo) {
+            medio.controls = true;
+            medio.muted = true;
+            medio.playsInline = true;
+            medio.preload = "metadata";
+        } else {
+            medio.alt = "Vista previa del fondo de inicio seleccionado";
+        }
+        medio.src = urlTemporal;
+        vista.appendChild(medio);
+    };
+
+    imagen.addEventListener("change", () => {
+        const archivo = imagen.files[0];
+        if (!archivo) return;
+        video.value = "";
+        if (quitar) quitar.checked = false;
+        mostrar(archivo, false);
+    });
+    video.addEventListener("change", () => {
+        const archivo = video.files[0];
+        if (!archivo) return;
+        imagen.value = "";
+        if (quitar) quitar.checked = false;
+        mostrar(archivo, true);
+    });
+    if (quitar) quitar.addEventListener("change", () => {
+        if (!quitar.checked) return;
+        imagen.value = "";
+        video.value = "";
+        if (urlTemporal) URL.revokeObjectURL(urlTemporal);
+        vista.replaceChildren();
+        const estado = document.createElement("div");
+        estado.className = "w-100 h-100 d-flex flex-column align-items-center justify-content-center text-white-50 extra-small";
+        estado.textContent = "Se usará el fondo predeterminado";
+        vista.appendChild(estado);
+    });
+})();
+</script>
 {% include 'inc/footer.html' %}

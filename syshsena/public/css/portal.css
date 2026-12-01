@@ -1427,3 +1427,4 @@ body:has(.pw-search-card .dropdown-menu.show) .pw-location-iframe,
 body:has(.pw-search-card .dropdown-menu.show) .pw-map-shield {
     pointer-events: none !important;
 }
+.pw-hero-media img { width:100%; height:100%; object-fit:cover; }

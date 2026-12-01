@@ -28,7 +28,7 @@ from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.core.exceptions import PermissionDenied, ValidationError
-from .forms import ImporteForm, OcupacionForm, validar_imagen
+from .forms import ImporteForm, OcupacionForm, validar_imagen, validar_video_banner
 
 from .models import (
     Alojamiento,
@@ -512,12 +512,29 @@ def configuracion_hotel(request):
             if not 0 <= edad_max_nino <= 17:
                 raise ValidationError("La edad máxima de niño debe estar entre 0 y 17.")
             configuracion.edad_max_nino = edad_max_nino
-            for campo in ("logo", "banner"):
-                archivo = request.FILES.get(campo)
-                if archivo:
-                    setattr(configuracion, campo, validar_imagen(archivo))
-                elif request.POST.get(f"quitar_{campo}") == "1":
-                    setattr(configuracion, campo, None)
+            archivo_banner = request.FILES.get("banner")
+            archivo_video = request.FILES.get("banner_video")
+            quitar_banner = request.POST.get("quitar_banner") == "1"
+            if archivo_banner and archivo_video:
+                raise ValidationError("Elige una imagen o un video para el banner, no ambos.")
+            if quitar_banner and (archivo_banner or archivo_video):
+                raise ValidationError("Sube un archivo nuevo o marca quitar el banner, pero no las dos opciones.")
+
+            archivo_logo = request.FILES.get("logo")
+            if archivo_logo:
+                configuracion.logo = validar_imagen(archivo_logo)
+            elif request.POST.get("quitar_logo") == "1":
+                configuracion.logo = None
+
+            if archivo_banner:
+                configuracion.banner = validar_imagen(archivo_banner)
+                configuracion.banner_video = None
+            elif archivo_video:
+                configuracion.banner_video = validar_video_banner(archivo_video)
+                configuracion.banner = None
+            elif quitar_banner:
+                configuracion.banner = None
+                configuracion.banner_video = None
             configuracion.full_clean()
             with transaction.atomic():
                 configuracion.save()

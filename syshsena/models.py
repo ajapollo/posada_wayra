@@ -110,6 +110,7 @@ class ConfiguracionHotel(models.Model):
     email = models.EmailField(default='posadawayra@gmail.com', verbose_name="Correo institucional")
     logo = models.ImageField(upload_to='alojamientos/', blank=True, null=True, verbose_name="Logo")
     banner = models.ImageField(upload_to='alojamientos/', blank=True, null=True, verbose_name="Banner principal")
+    banner_video = models.FileField(upload_to='alojamientos/banners/', blank=True, null=True, verbose_name="Video del banner")
     politicas = models.TextField(
         default=(
             'Check-in desde las 3:00 p.m. y check-out hasta las 11:00 a.m. '

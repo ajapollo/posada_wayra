@@ -4,9 +4,17 @@
 <!-- ===================== HERO ===================== -->
 <section class="pw-hero">
     <div class="pw-hero-media">
+        {% if configuracion.banner_video %}
+        <video autoplay muted loop playsinline preload="metadata" poster="{{ MEDIA_URL }}sitios/riohacha-atardecer.jpg">
+            <source src="{{ MEDIA_URL }}{{ configuracion.banner_video.name }}">
+        </video>
+        {% elif configuracion.banner %}
+        <img src="{{ MEDIA_URL }}{{ configuracion.banner.name }}" alt="Fondo de {{ hotel.nombre|default:'Posada Wayra' }}">
+        {% else %}
         <video autoplay muted loop playsinline preload="metadata" poster="{{ MEDIA_URL }}sitios/riohacha-atardecer.jpg">
             <source src="{{ MEDIA_URL }}hero/riohacha-hero.mp4" type="video/mp4">
         </video>
+        {% endif %}
     </div>
 
     <div class="container pw-hero-inner">
