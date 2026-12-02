@@ -38,11 +38,11 @@
             <div class="row g-3 mb-4">
               <div class="col-md-6">
                 <label for="nombre" class="form-label">Nombre *</label>
-                <input type="text" id="nombre" name="nombre" class="form-control" value="{{ datos.nombre }}" required>
+                <input type="text" id="nombre" name="nombre" class="form-control" maxlength="35" value="{{ datos.nombre }}" required>
               </div>
               <div class="col-md-6">
                 <label for="apellido" class="form-label">Apellido *</label>
-                <input type="text" id="apellido" name="apellido" class="form-control" value="{{ datos.apellido }}" required>
+                <input type="text" id="apellido" name="apellido" class="form-control" maxlength="35" value="{{ datos.apellido }}" required>
               </div>
               <div class="col-md-4">
                 <label for="tipo_documento" class="form-label">Tipo de documento *</label>
@@ -55,15 +55,15 @@
               </div>
               <div class="col-md-4">
                 <label for="numero_documento" class="form-label">Número de documento *</label>
-                <input type="text" id="numero_documento" name="numero_documento" class="form-control" value="{{ datos.numero_documento }}" required>
+                <input type="text" id="numero_documento" name="numero_documento" class="form-control" maxlength="20" value="{{ datos.numero_documento }}" required>
               </div>
               <div class="col-md-4">
                 <label for="telefono" class="form-label">Teléfono</label>
-                <input type="text" id="telefono" name="telefono" class="form-control" value="{{ datos.telefono }}">
+                <input type="text" id="telefono" name="telefono" class="form-control" inputmode="numeric" pattern="[0-9]{1,20}" data-digits-only maxlength="20" value="{{ datos.telefono }}">
               </div>
               <div class="col-12">
                 <label for="correo" class="form-label">Correo electrónico</label>
-                <input type="email" id="correo" name="correo" class="form-control" value="{{ datos.correo }}">
+                <input type="email" id="correo" name="correo" class="form-control" maxlength="35" value="{{ datos.correo }}" required>
               </div>
             </div>
 
@@ -71,15 +71,15 @@
             <div class="row g-3">
               <div class="col-md-4">
                 <label for="username" class="form-label">Usuario *</label>
-                <input type="text" id="username" name="username" class="form-control" value="{{ datos.username }}" autocomplete="username" required>
+                <input type="text" id="username" name="username" class="form-control" maxlength="35" value="{{ datos.username }}" autocomplete="username" required>
               </div>
               <div class="col-md-4">
                 <label for="password" class="form-label">Contraseña *</label>
-                <input type="password" id="password" name="password" class="form-control" autocomplete="new-password" minlength="6" required>
+                <input type="password" id="password" name="password" class="form-control" autocomplete="new-password" minlength="6" maxlength="35" required>
               </div>
               <div class="col-md-4">
                 <label for="password2" class="form-label">Repetir contraseña *</label>
-                <input type="password" id="password2" name="password2" class="form-control" autocomplete="new-password" minlength="6" required>
+                <input type="password" id="password2" name="password2" class="form-control" autocomplete="new-password" minlength="6" maxlength="35" required>
               </div>
             </div>
 

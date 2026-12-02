@@ -17,6 +17,65 @@
 (function () {
   'use strict';
 
+  // Rechaza notación científica en campos numéricos y limpia identificadores de solo dígitos.
+  document.querySelectorAll('input[type="number"]').forEach(function (input) {
+    input.inputMode = (input.getAttribute('step') || '1') === '1' ? 'numeric' : 'decimal';
+  });
+  document.addEventListener('keydown', function (event) {
+    const input = event.target;
+    if (input instanceof HTMLInputElement && input.type === 'number' && ['e', 'E'].includes(event.key)) {
+      event.preventDefault();
+    }
+  });
+
+  document.addEventListener('input', function (event) {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) return;
+    if (input.type === 'number') {
+      input.inputMode = (input.getAttribute('step') || '1') === '1' ? 'numeric' : 'decimal';
+      input.setCustomValidity(/[eE]/.test(input.value) ? 'Escribe el número sin notación científica.' : '');
+    }
+    if (input.matches('[data-digits-only]')) {
+      const cursor = input.selectionStart;
+      const maximo = input.maxLength > 0 ? input.maxLength : 1000;
+      const limpio = input.value.replace(/[^0-9]/g, '').slice(0, maximo);
+      if (input.value !== limpio) {
+        input.value = limpio;
+        if (cursor !== null) input.setSelectionRange(Math.min(cursor, limpio.length), Math.min(cursor, limpio.length));
+      }
+    }
+  });
+
+  // CC y TI contienen únicamente dígitos; CE y pasaporte pueden incluir letras.
+  const tipoDocumento = document.getElementById('tipo_documento');
+  const numeroDocumento = document.getElementById('numero_documento');
+  if (tipoDocumento && numeroDocumento) {
+    const ajustarDocumento = function () {
+      const soloDigitos = ['CC', 'TI'].includes(tipoDocumento.value);
+      numeroDocumento.inputMode = soloDigitos ? 'numeric' : 'text';
+      numeroDocumento.pattern = soloDigitos ? '[0-9]{1,20}' : '';
+      if (soloDigitos) numeroDocumento.setAttribute('data-digits-only', '');
+      else numeroDocumento.removeAttribute('data-digits-only');
+      if (soloDigitos) numeroDocumento.value = numeroDocumento.value.replace(/[^0-9]/g, '').slice(0, 20);
+    };
+    tipoDocumento.addEventListener('change', ajustarDocumento);
+    ajustarDocumento();
+  }
+
+  const correoRegistro = document.getElementById('correo');
+  if (correoRegistro) {
+    const validarArroba = function () {
+      correoRegistro.setCustomValidity(
+        correoRegistro.value && !correoRegistro.value.includes('@')
+          ? 'El correo electrónico debe incluir el símbolo @.'
+          : ''
+      );
+    };
+    correoRegistro.addEventListener('input', validarArroba);
+    correoRegistro.addEventListener('invalid', validarArroba);
+    validarArroba();
+  }
+
   /* ==========================================================================
      [MÓDULO: CONFIGURACIÓN Y PALETA DE COLORES]
      Define la paleta de colores corporativos para SweetAlert2 y notificaciones.

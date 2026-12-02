@@ -1,5 +1,23 @@
+import re
+
 from django import forms
 from django.core.exceptions import ValidationError
+
+
+
+class DecimalDigitsField(forms.DecimalField):
+    """DecimalField que no admite exponentes ni letras en entradas COP/medidas."""
+
+    def to_python(self, value):
+        if value in self.empty_values:
+            return None
+        raw = str(value).strip()
+        if not re.fullmatch(r"(?:\d+(?:[.,]\d*)?|[.,]\d+)", raw):
+            raise ValidationError(
+                "Introduce solo cifras y un separador decimal; no uses letras.",
+                code="invalid",
+            )
+        return super().to_python(raw.replace(",", "."))
 
 
 def validar_imagen(archivo):
@@ -35,4 +53,4 @@ class OcupacionForm(forms.Form):
 
 
 class ImporteForm(forms.Form):
-    monto = forms.DecimalField(max_digits=12, decimal_places=2, min_value=0)
+    monto = DecimalDigitsField(max_digits=12, decimal_places=2, min_value=0)

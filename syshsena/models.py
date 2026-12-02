@@ -7,7 +7,7 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator
+from django.core.validators import MaxValueValidator, RegexValidator
 from django.utils import timezone
 from django.db.models.signals import post_save
 from django.dispatch import receiver
@@ -364,7 +364,14 @@ class Habitacion(models.Model):
 
     alojamiento = models.ForeignKey(Alojamiento, on_delete=models.CASCADE, related_name='habitaciones')
     tipo = models.ForeignKey(TipoHabitacion, on_delete=models.PROTECT, related_name='habitaciones')
-    numero = models.CharField(max_length=10, verbose_name="Número / Identificador")
+    numero = models.CharField(
+        max_length=10,
+        validators=[RegexValidator(
+            regex=r"\A[0-9]{1,10}\Z",
+            message="El número de habitación debe contener solo dígitos.",
+        )],
+        verbose_name="Número / Identificador",
+    )
     descripcion = models.TextField(blank=True, default="", verbose_name="Descripción de la habitación")
     piso = models.IntegerField(default=1, verbose_name="Piso / Ubicación")
     precio_noche = models.DecimalField(max_digits=12, decimal_places=2, default=0.00, verbose_name="Precio por Noche (COP)")

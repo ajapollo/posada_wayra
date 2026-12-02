@@ -29,7 +29,7 @@
             <div class="row g-3">
                 <div class="col-12 col-md-4">
                     <label class="form-label" for="numero">Número / identificador *</label>
-                    <input type="text" id="numero" name="numero" class="form-control" maxlength="10" value="{{ form.numero.value|default_if_none:'' }}" required>
+                    <input type="text" id="numero" name="numero" class="form-control" inputmode="numeric" pattern="[0-9]{1,10}" data-digits-only maxlength="10" title="Ingresa solo dígitos, por ejemplo 01" value="{{ form.numero.value|default_if_none:'' }}" required>
                 </div>
                 <div class="col-12 col-md-8">
                     <label class="form-label" for="tipo">Tipo de habitación *</label>

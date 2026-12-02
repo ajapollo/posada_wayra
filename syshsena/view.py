@@ -5,6 +5,7 @@
 # ==============================================================================
 
 import calendar
+import re
 
 from django.views.decorators.http import require_http_methods, require_POST
 from django.views.decorators.cache import never_cache
@@ -28,7 +29,7 @@ from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.core.exceptions import PermissionDenied, ValidationError
-from .forms import ImporteForm, OcupacionForm, validar_imagen, validar_video_banner
+from .forms import DecimalDigitsField, ImporteForm, OcupacionForm, validar_imagen, validar_video_banner
 
 from .models import (
     Alojamiento,
@@ -64,7 +65,9 @@ def cliente_login_view(request):
     if request.method == "POST":
         username = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
-        usuario = authenticate(request, username=username, password=password)
+        usuario = None
+        if len(username) <= 35 and len(password) <= 35:
+            usuario = authenticate(request, username=username, password=password)
         if usuario is not None:
             login(request, usuario)
             return redirect(destino or _inicio_segun_rol(usuario))
@@ -735,7 +738,7 @@ def registrar_habitacion(request):
         datos.setdefault("piso", "1")
     form = FormularioHabitacion(datos)
     form.fields["estado"].choices = estados
-    form.fields["precio_noche"] = forms.DecimalField(
+    form.fields["precio_noche"] = DecimalDigitsField(
         max_digits=12, decimal_places=2, min_value=Decimal("0"), label="Tarifa por noche"
     )
     error = None
@@ -806,7 +809,7 @@ def editar_habitacion(request, idh):
 
     def construir_formulario(instancia, en_estadia):
         formulario = FormularioHabitacion(datos, instance=instancia)
-        formulario.fields["precio_noche"] = forms.DecimalField(
+        formulario.fields["precio_noche"] = DecimalDigitsField(
             max_digits=12, decimal_places=2, min_value=Decimal("0"), label="Tarifa por noche"
         )
         formulario.fields["estado"].choices = Habitacion.ESTADO_CHOICES if en_estadia else estados
@@ -1098,8 +1101,11 @@ def listar_servicios(request):
 
 
 def _precio_servicio(valor):
+    texto = str(valor).strip().replace(",", ".")
+    if not re.fullmatch(r"(?:\d+(?:\.\d*)?|\.\d+)", texto):
+        return None
     try:
-        precio = Decimal(str(valor).strip().replace(",", "."))
+        precio = Decimal(texto)
     except (InvalidOperation, TypeError, ValueError):
         return None
     return precio if precio.is_finite() else None
@@ -2686,11 +2692,16 @@ def _render_detalle_habitacion(request, habitacion, filtros, error=None):
     disponible = _habitaciones_publicas(filtros["entrada"], filtros["salida"],
                                        filtros["adultos"], filtros["ninos"]).filter(pk=habitacion.pk).exists()
     total_estimado = Decimal(filtros["noches"]) * habitacion.precio_noche
+    usuario_huesped = request.user.huesped_perfil if _es_cliente(request.user) else None
+    tiene_reserva_pendiente = bool(usuario_huesped and Reserva.objects.filter(
+        huesped=usuario_huesped, estado=Reserva.PENDIENTE
+    ).exists())
     return render(request, "publico/habitacion_detalle.html", {
         **_contexto_publico(), "error": error, "datos_reserva": request.POST,
         "habitacion": habitacion, "filtros": filtros, "disponible": disponible,
         "total_estimado": total_estimado, "minimo_abono": _minimo_abono(habitacion, total_estimado),
         "es_cliente": _es_cliente(request.user), "sitios": _contexto_sitios(),
+        "tiene_reserva_pendiente": tiene_reserva_pendiente,
     })
 
 
@@ -2713,14 +2724,35 @@ def registro_cliente(request):
     if request.method == "POST":
         password = request.POST.get("password", "")
         try:
+            nombre = request.POST.get("nombre", request.POST.get("nombres", "")).strip()
+            apellido = request.POST.get("apellido", request.POST.get("apellidos", "")).strip()
+            username = request.POST.get("username", "").strip()
+            correo = request.POST.get("correo", request.POST.get("email", "")).strip()
+            tipo_documento = request.POST.get("tipo_documento", "").strip()
+            numero_documento = request.POST.get("numero_documento", "").strip()
+            telefono = request.POST.get("telefono", "").strip()
+            if len(nombre) > 35 or len(apellido) > 35:
+                raise ValidationError("El nombre y el apellido admiten hasta 35 caracteres cada uno.")
+            if len(username) > 35:
+                raise ValidationError("El usuario admite hasta 35 caracteres.")
+            if len(correo) > 35:
+                raise ValidationError("El correo admite hasta 35 caracteres.")
+            if "@" not in correo:
+                raise ValidationError("El correo electrónico debe incluir el símbolo @.")
+            if len(numero_documento) > 20:
+                raise ValidationError("El documento admite hasta 20 caracteres.")
+            if len(telefono) > 20 or (telefono and (not telefono.isascii() or not telefono.isdigit())):
+                raise ValidationError("El teléfono debe contener solo dígitos y hasta 20 caracteres.")
+            if tipo_documento in ("CC", "TI") and (not numero_documento.isascii() or not numero_documento.isdigit()):
+                raise ValidationError("Para CC y TI, el documento debe contener solo dígitos.")
+            if len(password) > 35 or len(request.POST.get("password2", "")) > 35:
+                raise ValidationError("La contraseña admite hasta 35 caracteres.")
             if not password or password != request.POST.get("password2", ""):
                 raise ValidationError("Introduce contraseñas válidas y coincidentes.")
             with transaction.atomic():
                 rol_cliente, _ = Rol.objects.get_or_create(nombre=Rol.CLIENTE)
-                usuario = Usuario(username=request.POST.get("username", "").strip(),
-                                  first_name=request.POST.get("nombre", request.POST.get("nombres", "")).strip(),
-                                  last_name=request.POST.get("apellido", request.POST.get("apellidos", "")).strip(),
-                                  email=request.POST.get("correo", request.POST.get("email", "")).strip(), rol=rol_cliente)
+                usuario = Usuario(username=username, first_name=nombre,
+                                  last_name=apellido, email=correo, rol=rol_cliente)
                 if not usuario.first_name or not usuario.last_name or not usuario.email:
                     raise ValidationError("Completa nombre, apellido y correo electrónico.")
                 validate_password(password, usuario)
@@ -2791,6 +2823,9 @@ def cliente_reservar(request):
                 minimo = _minimo_abono(habitacion, total)
                 if monto < minimo or monto > total:
                     raise ValidationError(f"El abono debe estar entre {_formato_pesos(minimo)} y {_formato_pesos(total)} COP.")
+                ya_tenia_pendiente = Reserva.objects.filter(
+                    huesped=huesped, estado=Reserva.PENDIENTE
+                ).exists()
                 reserva = Reserva(huesped=huesped, habitacion=habitacion, num_personas=adultos + ninos,
                                   num_adultos=adultos, num_ninos=ninos, fecha_inicio=entrada, fecha_fin=salida,
                                   tarifa_noche=habitacion.precio_noche)
@@ -2804,6 +2839,8 @@ def cliente_reservar(request):
         except ValidationError as exc:
             error = " ".join(exc.messages)
         else:
+            if ya_tenia_pendiente:
+                messages.warning(request, "Ya tienes una reserva pendiente. Esta nueva solicitud también quedó registrada; puedes continuar con el abono y recepción validará cada una.")
             messages.success(request, f"Solicitud #{reserva.pk} registrada. Recepción verificará el abono declarado; este formulario no procesa un cobro bancario.")
             return redirect("cliente_mis_reservas")
     messages.error(request, error)
