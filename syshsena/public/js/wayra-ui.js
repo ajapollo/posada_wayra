@@ -76,6 +76,52 @@
     validarArroba();
   }
 
+  const formularioReserva = document.querySelector('[data-booking-calculator]');
+  if (formularioReserva) {
+    const entrada = formularioReserva.querySelector('#reservaEntrada');
+    const salida = formularioReserva.querySelector('#reservaSalida');
+    const totalEl = document.getElementById('totalEstimado');
+    const nochesEl = document.getElementById('totalNoches');
+    const abono = formularioReserva.querySelector('#monto_abono');
+    const botonReserva = formularioReserva.querySelector('button[type="submit"]');
+    const tarifaNoche = Number(formularioReserva.dataset.roomPrice || 0);
+    const minimoAbono = Number(formularioReserva.dataset.depositMin || 0);
+    const formatoPesos = function (valor) {
+      return '$ ' + Math.round(valor).toLocaleString('es-CO');
+    };
+    const diaSiguiente = function (valor) {
+      const fecha = new Date(valor + 'T00:00:00Z');
+      fecha.setUTCDate(fecha.getUTCDate() + 1);
+      return fecha.toISOString().slice(0, 10);
+    };
+    const actualizarEstimado = function (campoCambiado) {
+      if (campoCambiado === entrada && entrada.value) {
+        salida.min = diaSiguiente(entrada.value);
+        if (!salida.value || salida.value <= entrada.value) salida.value = salida.min;
+      }
+      if (entrada.value) salida.min = diaSiguiente(entrada.value);
+      const fechaEntrada = new Date(entrada.value + 'T00:00:00Z');
+      const fechaSalida = new Date(salida.value + 'T00:00:00Z');
+      let noches = Math.round((fechaSalida - fechaEntrada) / 86400000);
+      const fechasValidas = Number.isFinite(noches) && noches >= 1;
+      if (!fechasValidas) noches = 0;
+      const total = tarifaNoche * noches;
+      if (totalEl) totalEl.textContent = formatoPesos(total);
+      if (nochesEl) nochesEl.textContent = noches + (noches === 1 ? ' noche' : ' noches');
+      if (abono) {
+        abono.min = minimoAbono.toFixed(2);
+        abono.max = total.toFixed(2);
+        const actual = Number(abono.value);
+        if (!Number.isFinite(actual) || actual < minimoAbono) abono.value = minimoAbono.toFixed(2);
+        else if (actual > total && total >= minimoAbono) abono.value = total.toFixed(2);
+      }
+      if (botonReserva) botonReserva.disabled = !fechasValidas || total < minimoAbono;
+    };
+    entrada.addEventListener('change', function () { actualizarEstimado(entrada); });
+    salida.addEventListener('change', function () { actualizarEstimado(salida); });
+    actualizarEstimado();
+  }
+
   /* ==========================================================================
      [MÓDULO: CONFIGURACIÓN Y PALETA DE COLORES]
      Define la paleta de colores corporativos para SweetAlert2 y notificaciones.

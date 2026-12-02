@@ -68,12 +68,12 @@
                     </div>
                     <div class="text-end">
                         <span class="text-muted extra-small d-block">Total estimado</span>
-                        <span class="h5 fw-bold mb-0 text-dark">{{ total_estimado|pesos }}</span>
-                        <span class="text-muted extra-small d-block">{{ filtros.noches }} noche{{ filtros.noches|pluralize }}</span>
+                        <span id="totalEstimado" class="h5 fw-bold mb-0 text-dark">{{ total_estimado|pesos }}</span>
+                        <span id="totalNoches" class="text-muted extra-small d-block">{{ filtros.noches }} noche{{ filtros.noches|pluralize }}</span>
                     </div>
                 </div>
 
-                <form method="post" action="{% url 'cliente_reservar' %}" data-politica-no-show>
+                <form method="post" action="{% url 'cliente_reservar' %}" data-politica-no-show data-booking-calculator data-room-price="{{ habitacion.precio_noche|unlocalize }}" data-deposit-min="{{ minimo_abono|unlocalize }}">
                     {% csrf_token %}
                     {% if tiene_reserva_pendiente %}
                     <div class="alert alert-warning py-2 small" role="status">
@@ -81,8 +81,6 @@
                     </div>
                     {% endif %}
                     <input type="hidden" name="habitacion" value="{{ habitacion.id }}">
-                    <input type="hidden" name="fecha_entrada" value="{{ filtros.entrada|date:'Y-m-d' }}">
-                    <input type="hidden" name="fecha_salida" value="{{ filtros.salida|date:'Y-m-d' }}">
                     <input type="hidden" name="adultos" value="{{ filtros.adultos }}">
                     <input type="hidden" name="ninos" value="{{ filtros.ninos }}">
                     <input type="hidden" name="num_personas" value="{{ filtros.adultos|add:filtros.ninos }}">
@@ -90,13 +88,13 @@
                     <div class="row g-3">
                         <div class="col-6">
                             <label class="form-label" for="reservaEntrada">Entrada</label>
-                            <input type="date" id="reservaEntrada" name="fecha_inicio" class="form-control form-control-sm"
-                                value="{{ filtros.entrada|date:'Y-m-d' }}" min="{% now 'Y-m-d' %}" readonly>
+                            <input type="date" id="reservaEntrada" name="fecha_entrada" class="form-control form-control-sm"
+                                value="{{ filtros.entrada|date:'Y-m-d' }}" min="{% now 'Y-m-d' %}" required>
                         </div>
                         <div class="col-6">
                             <label class="form-label" for="reservaSalida">Salida</label>
-                            <input type="date" id="reservaSalida" name="fecha_fin" class="form-control form-control-sm"
-                                value="{{ filtros.salida|date:'Y-m-d' }}" readonly>
+                            <input type="date" id="reservaSalida" name="fecha_salida" class="form-control form-control-sm"
+                                value="{{ filtros.salida|date:'Y-m-d' }}" min="{{ filtros.entrada|date:'Y-m-d' }}" required>
                         </div>
                         <div class="col-12">
                             <label class="form-label d-block">Huéspedes</label>
@@ -121,7 +119,7 @@
                                        min="{{ minimo_abono|unlocalize }}" max="{{ total_estimado|unlocalize }}"
                                        step="0.01" value="{% if datos_reserva.monto_abono %}{{ datos_reserva.monto_abono }}{% else %}{{ minimo_abono|unlocalize }}{% endif %}" required>
                             </div>
-                            <div class="form-text extra-small">Mínimo {{ minimo_abono|pesos }} · Total {{ total_estimado|pesos }}</div>
+                            <div class="form-text extra-small">Abono mínimo {{ minimo_abono|pesos }} · El total se actualiza al cambiar las fechas.</div>
                         </div>
                     </div>
 
